@@ -1,0 +1,376 @@
+<!DOCTYPE html><html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI Voice Changer — 150+ Voices</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#050a10; --panel:#0b131d; --ink:#e9fbff; --muted:#9dc3d1; --accent:#00f7ff; --accent2:#b400ff; --ok:#10f7a1; --warn:#ff4b7d;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; background:
+        radial-gradient(1200px 600px at 50% -10%, rgba(0,247,255,.10), transparent),
+        linear-gradient(180deg, #04080f, #050a10 30%, #04080f);
+      color:var(--ink); font-family:Inter, system-ui, Segoe UI, Arial; letter-spacing:.2px;
+    }
+    header{padding:20px 16px 10px; text-align:center}
+    h1{font-family:Orbitron, sans-serif; margin:0; font-size:28px; letter-spacing:1px;
+       text-shadow:0 0 12px rgba(0,247,255,.7)}
+    .sub{opacity:.8; font-size:13px}
+    .wrap{max-width:1100px; margin:18px auto 48px; padding:0 16px}
+    .grid{display:grid; gap:16px; grid-template-columns: 320px 1fr}
+    @media (max-width: 900px){ .grid{grid-template-columns: 1fr} }.card{background:linear-gradient(180deg,#0d1722,#0a121a); border:1px solid rgba(0,247,255,.25);
+  border-radius:18px; box-shadow:0 0 0 6px rgba(180,0,255,.04), 0 0 40px rgba(0,247,255,.08);}
+.card > .hd{padding:14px 16px; border-bottom:1px solid rgba(255,255,255,.06);
+  font-family:Orbitron, sans-serif; font-size:13px; color:var(--muted); letter-spacing:.6px}
+.card > .bd{padding:16px}
+
+/* Voice list */
+.search{display:flex; gap:8px; margin-bottom:10px}
+.search input{flex:1; padding:10px 12px; border-radius:12px; border:1px solid rgba(255,255,255,.1);
+  background:#0e1823; color:var(--ink)}
+.tags{display:flex; gap:8px; flex-wrap:wrap; margin:8px 0 12px}
+.tag{padding:6px 10px; border-radius:999px; font-size:12px; border:1px solid rgba(255,255,255,.12);
+  cursor:pointer; user-select:none}
+.tag.active{border-color:var(--accent); box-shadow:0 0 8px rgba(0,247,255,.4);
+  background:linear-gradient(90deg, rgba(0,247,255,.18), rgba(180,0,255,.18))}
+.voices{display:grid; grid-template-columns: repeat(auto-fill,minmax(135px,1fr)); gap:10px; max-height:430px; overflow:auto}
+.voice{border:1px solid rgba(255,255,255,.1); border-radius:14px; padding:10px; background:#0c141d;
+  display:flex; flex-direction:column; gap:8px}
+.voice h4{margin:0; font-size:13px; line-height:1.2}
+.voice small{color:var(--muted)}
+.voice button{padding:8px 10px; border-radius:10px; border:1px solid rgba(255,255,255,.12);
+  background:linear-gradient(180deg,#0f1a26,#0c141d); color:var(--ink); cursor:pointer}
+.voice.selected{outline:2px solid var(--accent); box-shadow:0 0 0 4px rgba(0,247,255,.15)}
+
+/* Recorder */
+.rec-status{display:flex; align-items:center; gap:10px; font-family:Orbitron}
+.dot{width:10px; height:10px; border-radius:50%; background:var(--warn); box-shadow:0 0 10px var(--warn)}
+.controls{display:flex; gap:10px; flex-wrap:wrap}
+.btn{padding:10px 14px; border-radius:12px; border:1px solid rgba(255,255,255,.12); cursor:pointer;
+  background:linear-gradient(180deg,#101a25,#0c141d); color:var(--ink); font-weight:600}
+.btn.primary{border-color:var(--accent); box-shadow:0 0 16px rgba(0,247,255,.25)}
+.btn.ghost{background:transparent}
+.btn.ok{border-color:var(--ok)}
+.btn.warn{border-color:var(--warn)}
+
+.meter{height:10px; background:#0e1a25; border:1px solid rgba(255,255,255,.08); border-radius:999px; overflow:hidden}
+.bar{height:100%; width:0%; background:linear-gradient(90deg, var(--accent), var(--accent2))}
+
+audio{width:100%; outline:none}
+.row{display:flex; gap:12px; align-items:center; justify-content:space-between; flex-wrap:wrap}
+.muted{color:var(--muted)}
+.pill{padding:6px 10px; border-radius:999px; border:1px solid rgba(255,255,255,.12); font-size:12px}
+
+.footer{opacity:.7; text-align:center; font-size:12px; padding:18px}
+code.k{background:#0e1823; padding:2px 6px; border-radius:6px; border:1px solid rgba(255,255,255,.08)}
+
+  </style>
+</head>
+<body>
+  <header>
+    <h1>👻 AI Voice Changer</h1>
+    <div class="sub">Record → Pick a voice (150+) → Convert → Download</div>
+  </header>
+  <div id="envWarn" style="display:none;max-width:1100px;margin:0 auto 8px;padding:10px 14px;border:1px solid rgba(255,255,255,.2);border-radius:12px;background:#2a0f19;color:#ffd6df;font-size:13px">⚠️ Microphone requires a <b>secure origin</b>. Open this page over <b>HTTPS</b> or <b>http://localhost</b>. Opening from <code>file://</code> or <code>content://</code> (Downloads) will block recording.</div>
+  <div class="wrap">
+    <div class="grid">
+      <!-- LEFT: Voice Catalog -->
+      <section class="card">
+        <div class="hd">VOICES</div>
+        <div class="bd">
+          <div class="search">
+            <input id="q" type="search" placeholder="Search voices, e.g. 'female arabic', 'robot', 'cartoon'…" />
+          </div>
+          <div class="tags" id="tags"></div>
+          <div class="voices" id="voices"></div>
+        </div>
+      </section><!-- RIGHT: Recorder & Convert -->
+  <section class="card">
+    <div class="hd">RECORDER & CONVERTER</div>
+    <div class="bd">
+      <div class="row" style="margin-bottom:10px">
+        <div class="rec-status"><span class="dot" id="dot" style="opacity:.3"></span> <span id="status">Idle</span></div>
+        <div class="pill" id="selVoice">No voice selected</div>
+      </div>
+
+      <div class="controls" style="margin-bottom:10px">
+        <button class="btn primary" id="btnRec">● Start Recording</button>
+        <button class="btn" id="btnStop" disabled>■ Stop</button>
+        <button class="btn ghost" id="btnUpload">Upload Audio</button>
+        <input type="file" id="file" accept="audio/*" hidden />
+      </div>
+
+      <div class="meter" style="margin-bottom:12px"><div class="bar" id="bar"></div></div>
+
+      <audio id="player" controls></audio>
+
+      <div class="row" style="margin-top:12px">
+        <div class="muted">Length: <span id="dur">0.00s</span></div>
+        <div>
+          <button class="btn ok" id="btnConvert" disabled>⚡ Convert with AI</button>
+          <button class="btn" id="btnDownload" disabled>⬇️ Download Output</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="card" style="margin-top:16px">
+  <div class="hd">HOW IT WORKS (API CONTRACT)</div>
+  <div class="bd">
+    <ol>
+      <li>Client records or uploads audio (<code class="k">audio/webm</code> or <code class="k">audio/ogg</code>).</li>
+      <li>User selects a voice (150+ catalog). The app sends <code class="k">POST /api/convert</code> with form-data: <code class="k">file</code> and <code class="k">voiceId</code>.</li>
+      <li>Server returns converted audio as <code class="k">audio/wav</code> (or <code class="k">audio/mpeg</code>).</li>
+    </ol>
+    <div class="muted">You can implement the backend using an AI engine (RVC / So-VITS-SVC) or a provider (e.g. ElevenLabs/PlayHT/Azure). See the backend example in README.</div>
+  </div>
+</div>
+
+<div class="footer">© 2025 AI Voice Changer — Frontend only. Hook it to your backend at <code class="k">/api/convert</code>.</div>
+
+  </div>  <script>
+  // ------------------------------
+  // 150+ VOICE CATALOG (sample)
+  // ------------------------------
+  const CATEGORIES = [
+    {id:'female', label:'Female'},
+    {id:'male', label:'Male'},
+    {id:'nonbinary', label:'Non‑binary'},
+    {id:'robot', label:'Robot'},
+    {id:'cartoon', label:'Cartoon'},
+    {id:'world', label:'World Languages'},
+  ];
+
+  // Generate 150+ demo voices (replace IDs with your provider's IDs)
+  const voices = [];
+  const worldLocales = [
+    'Arabic','Bengali','Chinese','Dutch','English (US)','English (UK)','French','German','Greek','Hebrew','Hindi','Indonesian','Italian','Japanese','Kannada','Korean','Malay','Nepali','Persian','Polish','Portuguese (BR)','Portuguese (EU)','Romanian','Russian','Sinhala','Spanish (ES)','Spanish (LATAM)','Swahili','Tagalog','Tamil','Telugu','Thai','Turkish','Ukrainian','Urdu','Vietnamese'
+  ];
+
+  function addVoice(id, name, cat, tags=[]) { voices.push({id, name, cat, tags}); }
+
+  // Base male/female
+  for(let i=1;i<=40;i++) addVoice(`female_std_${i}`, `Female ${i}`, 'female', ['natural']);
+  for(let i=1;i<=40;i++) addVoice(`male_std_${i}`, `Male ${i}`, 'male', ['natural']);
+
+  // Non-binary 10
+  for(let i=1;i<=10;i++) addVoice(`nb_${i}`, `Androgynous ${i}`, 'nonbinary',['warm']);
+
+  // Robots 10
+  for(let i=1;i<=10;i++) addVoice(`robot_${i}`, `Robot ${i}`, 'robot',['sci‑fi']);
+
+  // Cartoon 10
+  for(let i=1;i<=10;i++) addVoice(`toon_${i}`, `Cartoon ${i}`, 'cartoon',['fun']);
+
+  // World characters (~40 locales × 1 male + 1 female ≈ 80)
+  worldLocales.forEach((loc,idx)=>{
+    addVoice(`world_${idx}_f`, `${loc} — Female`, 'world',[loc]);
+    addVoice(`world_${idx}_m`, `${loc} — Male`, 'world',[loc]);
+  });
+
+  // UI State
+  let selectedCat = null;
+  let selectedVoice = null;
+
+  const tags = document.getElementById('tags');
+  const voicesEl = document.getElementById('voices');
+  const q = document.getElementById('q');
+
+  function renderTags(){
+    tags.innerHTML = '';
+    const all = document.createElement('div');
+    all.className = 'tag' + (selectedCat===null?' active':'');
+    all.textContent = 'All';
+    all.onclick = ()=>{selectedCat=null; render();};
+    tags.appendChild(all);
+    CATEGORIES.forEach(c=>{
+      const t = document.createElement('div');
+      t.className = 'tag' + (selectedCat===c.id?' active':'');
+      t.textContent = c.label;
+      t.onclick = ()=>{selectedCat = c.id; render();};
+      tags.appendChild(t);
+    });
+  }
+
+  function render(){
+    const query = q.value.trim().toLowerCase();
+    voicesEl.innerHTML='';
+    voices.filter(v=>{
+      const catOk = !selectedCat || v.cat===selectedCat;
+      const qOk = !query || (v.name.toLowerCase().includes(query) || v.tags.join(' ').toLowerCase().includes(query));
+      return catOk && qOk;
+    }).forEach(v=>{
+      const card = document.createElement('div');
+      card.className = 'voice' + (selectedVoice && selectedVoice.id===v.id ? ' selected' : '');
+      card.innerHTML = `<h4>${v.name}</h4><small>${v.cat}${v.tags.length?` • ${v.tags.join(', ')}`:''}</small>`;
+      const btn = document.createElement('button');
+      btn.textContent = selectedVoice && selectedVoice.id===v.id ? 'Selected' : 'Select';
+      btn.onclick = ()=>{ selectedVoice = v; render(); updateSelectedVoice(); };
+      card.appendChild(btn);
+      voicesEl.appendChild(card);
+    });
+  }
+
+  function updateSelectedVoice(){
+    const sel = document.getElementById('selVoice');
+    sel.textContent = selectedVoice ? `Voice: ${selectedVoice.name}` : 'No voice selected';
+    document.getElementById('btnConvert').disabled = !selectedVoice || !lastBlob;
+  }
+
+  q.addEventListener('input', render);
+  renderTags();
+  render();
+
+  // ------------------------------
+  // Recorder
+  // ------------------------------
+  const btnRec = document.getElementById('btnRec');
+  const btnStop = document.getElementById('btnStop');
+  const btnUpload = document.getElementById('btnUpload');
+  const fileInput = document.getElementById('file');
+  const player = document.getElementById('player');
+  const bar = document.getElementById('bar');
+  const dot = document.getElementById('dot');
+  const statusEl = document.getElementById('status');
+  const durEl = document.getElementById('dur');
+  const btnConvert = document.getElementById('btnConvert');
+  const btnDownload = document.getElementById('btnDownload');
+
+  let mediaRecorder, chunks = [], lastBlob = null, analyser, rafId, audioCtx, source;
+
+  // Show HTTPS warning if needed
+  (function(){
+    const isSecure = location.protocol === 'https:' || location.hostname === 'localhost';
+    if(!isSecure){ document.getElementById('envWarn').style.display = 'block'; }
+  })();
+
+  function pickMime(){
+    const types = [
+      'audio/webm;codecs=opus',
+      'audio/webm',
+      'audio/ogg;codecs=opus',
+      'audio/ogg'
+    ];
+    for(const t of types){ if(MediaRecorder.isTypeSupported(t)) return t; }
+    return '';// let browser pick
+  }
+
+  async function startRec(){
+    try{
+      // Permission & constraints
+      const stream = await navigator.mediaDevices.getUserMedia({audio:{ echoCancellation:true, noiseSuppression:true }});
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      source = audioCtx.createMediaStreamSource(stream);
+      analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 512;
+      source.connect(analyser);
+
+      const mimeType = pickMime();
+      mediaRecorder = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
+      chunks = [];
+
+      mediaRecorder.ondataavailable = e => { if(e.data && e.data.size) chunks.push(e.data); };
+      mediaRecorder.onstop = async () => {
+        const blob = new Blob(chunks, { type: mediaRecorder.mimeType || 'audio/webm' });
+        lastBlob = blob;
+        const url = URL.createObjectURL(blob);
+        player.src = url;
+        document.getElementById('btnConvert').disabled = !selectedVoice || !lastBlob;
+        const tmp = new Audio(url);
+        tmp.addEventListener('loadedmetadata', ()=>{ durEl.textContent = `${tmp.duration.toFixed(2)}s`; });
+      };
+
+      mediaRecorder.start();
+      animateMeter();
+      setUIRecording(true);
+    }catch(err){
+      console.error(err);
+      let msg = 'Recording blocked. ';
+      if(location.protocol !== 'https:' && location.hostname !== 'localhost'){
+        msg += 'Open over HTTPS or http://localhost.';
+      } else {
+        msg += 'Check browser permissions: Settings → Site settings → Microphone → Allow.';
+      }
+      alert(msg + '
+(' + err.name + ': ' + err.message + ')');
+      setUIRecording(false);
+    }
+  }
+
+  function stopRec(){
+    mediaRecorder && mediaRecorder.state !== 'inactive' && mediaRecorder.stop();
+    cancelAnimationFrame(rafId);
+    setUIRecording(false);
+  }
+
+  function animateMeter(){
+    const arr = new Uint8Array(analyser.frequencyBinCount);
+    function loop(){
+      analyser.getByteTimeDomainData(arr);
+      let rms=0; for(let i=0;i<arr.length;i++){ const v=(arr[i]-128)/128; rms+=v*v; } rms=Math.sqrt(rms/arr.length);
+      const pct = Math.min(100, Math.max(2, Math.round(rms*160)));
+      bar.style.width = pct + '%';
+      rafId = requestAnimationFrame(loop);
+    }
+    loop();
+  }
+
+  function setUIRecording(isRec){
+    btnRec.disabled = isRec;
+    btnStop.disabled = !isRec;
+    dot.style.opacity = isRec ? 1 : .3;
+    statusEl.textContent = isRec ? 'Recording…' : 'Idle';
+  }
+
+  btnRec.onclick = startRec;
+  btnStop.onclick = stopRec;
+  btnUpload.onclick = ()=> fileInput.click();
+  fileInput.onchange = ()=>{
+    const f = fileInput.files[0]; if(!f) return;
+    lastBlob = f; player.src = URL.createObjectURL(f);
+    durEl.textContent = '…';
+    const tmp = new Audio(player.src);
+    tmp.addEventListener('loadedmetadata', ()=>{ durEl.textContent = `${tmp.duration.toFixed(2)}s`; });
+    updateSelectedVoice();
+  };
+
+  // ------------------------------
+  // Convert & Download
+  // ------------------------------
+  btnConvert.onclick = async ()=>{
+    if(!lastBlob || !selectedVoice) return;
+    btnConvert.disabled = true; btnConvert.textContent = 'Converting…';
+
+    const fd = new FormData();
+    fd.append('file', lastBlob, 'input.webm');
+    fd.append('voiceId', selectedVoice.id);
+
+    try{
+      const res = await fetch('/api/convert', { method:'POST', body: fd });
+      if(!res.ok) throw new Error('Convert failed');
+      const outBlob = await res.blob();
+      const outUrl = URL.createObjectURL(outBlob);
+      player.src = outUrl;
+      player.play().catch(()=>{});
+      btnDownload.onclick = ()=>{
+        const a = document.createElement('a');
+        a.href = outUrl; a.download = 'converted.wav';
+        document.body.appendChild(a); a.click(); a.remove();
+      };
+      btnDownload.disabled = false;
+      statusEl.textContent = 'Converted';
+    }catch(err){
+      alert('Conversion error: '+ err.message);
+      statusEl.textContent = 'Error';
+    }finally{
+      btnConvert.textContent = '⚡ Convert with AI';
+      btnConvert.disabled = !selectedVoice || !lastBlob;
+    }
+  };
+  </script></body>
+</html>
